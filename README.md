@@ -7,8 +7,7 @@ probability, confidence, and input features. Sign-in is intentionally disabled.
 
 Keep these files in the app folder:
 
-- `data/final.csv`: a CSV with a unique `Customer` column and the configured
-  model features. Customer numbers are read as text to preserve leading zeroes.
+
 - `model/best_model.pkl`: the trained model.
 
 Pickle files can execute code when loaded. Only use a model file you trust.
