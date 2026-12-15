@@ -16,7 +16,12 @@ def _environment_class(value):
 
 class Config:
     MODEL_PATH = BASE_DIR / "model" / "best_model.pkl"
-    CUSTOMER_DATA_PATH = BASE_DIR / "data" / "final.csv"
+    CUSTOMER_DATA_PATH = Path(
+        os.getenv(
+            "CUSTOMER_DATA_PATH",
+            str(BASE_DIR / "data" / "final.csv")
+        )
+    )
     CUSTOMER_ID_COLUMN = "Customer"
     MODEL_CATEGORICAL_FEATURES = (
         "CD_OCCUPATION",
