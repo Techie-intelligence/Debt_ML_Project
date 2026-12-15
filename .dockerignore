@@ -1,0 +1,8 @@
+# customer data
+data/final.csv
+
+.venv/
+__pycache__/
+*.pyc
+.git/
+.env
