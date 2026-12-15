@@ -1,0 +1,11 @@
+docker ps
+docker build -t flask-app .
+docker images
+docker run -d -p 5000:5000 --name flask-container flask-app
+docker ps
+
+NOTE: Whenever you modify your Flask source code and want those changes included in a newly built image, rebuild the image and recreate the container.
+docker stop flask-container
+docker rm flask-container
+docker build -t flask-app .
+docker run -d -p 5000:5000 --name flask-container flask-app

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Debt Risk Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('index') }}">Debt Risk Checker</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="search-panel" aria-labelledby="search-title">
+      <h1 id="search-title">Check a customer</h1>
+      <p class="muted">Enter a customer number to review the debt risk assessment.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="messages" role="alert" aria-live="polite">
+            {% for category, message in messages %}
+              <p class="message message-{{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      <form method="post" action="{{ url_for('index') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="customer-number">Customer number</label>
+        <input
+          id="customer-number"
+          name="customer_number"
+          type="text"
+          value="{{ customer_number }}"
+          maxlength="64"
+          pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}"
+          autocomplete="off"
+          required
+          autofocus>
+        <button class="primary-button" type="submit">Check customer</button>
+      </form>
+
+      {% if result %}
+        <section class="result-card {{ 'result-bad' if result.debt_status == 'Bad debt' else 'result-good' }}" aria-labelledby="result-title">
+          <h2 id="result-title">{{ result.debt_status }}</h2>
+          <dl class="result-metrics">
+            <div><dt>Raw risk</dt><dd>{{ "%.2f"|format(result.risk) }}</dd></div>
+            <div><dt>Confidence</dt><dd>{{ "%.0f"|format(result.confidence * 100) }}%</dd></div>
+          </dl>
+          {% if result.borderline %}
+            <p class="review-note">Borderline, please review.</p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </section>
+
+    <section class="details-panel" aria-labelledby="details-title">
+      {% if result %}
+        <h2 id="details-title">Customer {{ customer_number }}</h2>
+        <p class="muted">Features used for this prediction</p>
+        {% if result.has_missing_features %}
+          <p class="missing-note">
+            Values marked “Not available” were missing in the source data. The
+            model's saved preprocessing determines how missing inputs are handled.
+          </p>
+        {% endif %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Feature</th><th scope="col">Value</th></tr></thead>
+            <tbody>
+              {% for label, value in result.features %}
+                <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h2 id="details-title">Customer details</h2>
+          <p>Customer features will appear here after a search.</p>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
